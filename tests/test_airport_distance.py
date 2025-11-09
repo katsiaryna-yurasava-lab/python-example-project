@@ -1,10 +1,9 @@
 import os
 import sys
-import requests
 
-# Add parent directory to path to import config
+# Add parent directory to path to import services
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-from config import BASE_URL
+from services import AirportAPI
 
 
 def test_airport_distance():
@@ -12,16 +11,11 @@ def test_airport_distance():
     Test that calculates the distance between KIX and NRT airports
     and verifies the response code is OK and distance is more than 400 kilometers.
     """
-    endpoint = f"{BASE_URL}/airports/distance"
+    # Create API instance
+    api = AirportAPI()
     
-    # Prepare the request data
-    data = {
-        "from": "KIX",
-        "to": "NRT"
-    }
-    
-    # Make POST request
-    response = requests.post(endpoint, data=data)
+    # Calculate distance between airports using service method
+    response = api.get_all_airports_distance('KIX', 'NRT')
     
     # Check that response code is OK (200)
     assert response.status_code == 200, f"Expected status code 200, but got {response.status_code}"

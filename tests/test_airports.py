@@ -1,28 +1,34 @@
 import json
 import os
 import sys
-import requests
+import pytest
 
-# Add parent directory to path to import config
+# Add parent directory to path to import services
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-from config import BASE_URL
+from services import AirportAPI
 
 
-def test_get_airports():
+@pytest.fixture(scope="module")
+def airports_response():
+    """
+    Fixture that fetches all airports once before all tests in this module.
+    This acts as a 'before all' setup.
+    """
+    api = AirportAPI()
+    response = api.get_all_airports()
+    return response
+
+
+def test_get_airports(airports_response):
     """
     Test that fetches airports from the /airports endpoint
     and verifies the response code is OK and 30 airports are returned.
     """
-    endpoint = f"{BASE_URL}/airports"
-    
-    # Make GET request
-    response = requests.get(endpoint)
-    
     # Check that response code is OK (200)
-    assert response.status_code == 200, f"Expected status code 200, but got {response.status_code}"
+    assert airports_response.status_code == 200, f"Expected status code 200, but got {airports_response.status_code}"
     
     # Parse JSON response
-    response_json = response.json()
+    response_json = airports_response.json()
     
     # Extract airports data array
     airports = response_json["data"]
@@ -34,7 +40,7 @@ def test_get_airports():
     print(f"Number of airports returned: {len(airports)}")
 
 
-def test_airports_contain_expected_airports():
+def test_airports_contain_expected_airports(airports_response):
     """
     Test that fetches airports from the /airports endpoint
     and verifies that expected airports from fixture file are present in the response.
@@ -46,16 +52,11 @@ def test_airports_contain_expected_airports():
     with open(fixture_path, "r", encoding="utf-8") as f:
         expected_airports = json.load(f)
     
-    endpoint = f"{BASE_URL}/airports"
-    
-    # Make GET request
-    response = requests.get(endpoint)
-    
     # Check that response code is OK (200)
-    assert response.status_code == 200, f"Expected status code 200, but got {response.status_code}"
+    assert airports_response.status_code == 200, f"Expected status code 200, but got {airports_response.status_code}"
     
     # Parse JSON response
-    response_json = response.json()
+    response_json = airports_response.json()
     
     # Extract airports data array
     airports = response_json["data"]
