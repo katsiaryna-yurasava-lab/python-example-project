@@ -28,6 +28,7 @@ pip install -r requirements.txt
 ```
 python-example-project/
 ├── config.py                      # Project configuration (BASE_URL)
+├── pytest.ini                     # Pytest configuration
 ├── requirements.txt               # Project dependencies
 ├── README.md                      # Project documentation
 ├── fixtures/                      # Fixture files
@@ -62,6 +63,30 @@ pytest tests/test_airport_distance.py::test_airport_distance -v
 ### Run with verbose output
 ```bash
 pytest tests/ -v -s
+```
+
+### Run tests with Allure reporting
+
+1. Run tests with Allure plugin:
+```bash
+pytest tests/ --alluredir=allure-results
+```
+
+2. Generate and open Allure report:
+```bash
+allure generate allure-results -o allure-report --clean
+allure open allure-report
+```
+
+**Note**: You need to install Allure commandline tool separately. See [Allure installation guide](https://docs.qameta.io/allure/#_installing_a_commandline) for details.
+
+Alternatively, you can use the Allure Docker image:
+```bash
+# Generate report
+allure generate allure-results -o allure-report --clean
+
+# Serve report (if you have Docker)
+docker run -p 5050:5050 -v %cd%/allure-report:/app/report -v %cd%/allure-results:/app/results frankescobar/allure-docker-service
 ```
 
 ## Test Description
@@ -133,6 +158,7 @@ The `fixtures/expected_airports.json` file contains a list of airports that shou
 
 - **pytest** (>=7.0.0) - Testing framework
 - **requests** (>=2.28.0) - HTTP library for making requests
+- **allure-pytest** (>=2.13.0) - Allure reporting plugin for pytest
 
 ## API Documentation
 
